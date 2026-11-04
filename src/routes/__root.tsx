@@ -87,6 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Buy handmade pottery, handloom, bamboo craft, jewelry and wooden toys directly from rural Indian artisans. No middlemen.",
       },
       { name: "author", content: "KalaCart" },
+      { name: "theme-color", content: "#C1622F" },
       { property: "og:title", content: "KalaCart — Handmade Indian Crafts" },
       {
         property: "og:description",
@@ -104,6 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=DM+Sans:wght@400;500;600;700&display=swap",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "manifest", href: "/manifest.json" },
     ],
   }),
   shellComponent: RootShell,

@@ -222,13 +222,32 @@ export const listRfqs = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await supabaseAdmin
     .from("rfqs")
     .select(
-      "id, short_code, product_id, company_name, contact_name, contact_phone, quantity, needed_by, delivery_city, notes, status, quoted_price, quoted_at, created_at, products(title, seller_name, seller_phone, price, moq)",
+      "id, short_code, product_id, company_name, contact_name, contact_phone, quantity, needed_by, delivery_city, notes, status, quoted_price, quoted_at, created_at, products(title, seller_name, seller_phone, price, moq, image_url, tier_prices)",
     )
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(error.message);
   return data ?? [];
 });
+
+const GetRfqInput = z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/) });
+
+export const getRfqByCode = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => GetRfqInput.parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: rfq, error } = await supabaseAdmin
+      .from("rfqs")
+      .select(
+        "id, short_code, product_id, company_name, gstin, contact_name, contact_phone, quantity, needed_by, delivery_city, notes, status, quoted_price, quoted_at, created_at, products(title, seller_name, seller_location, seller_phone, price, moq, image_url, tier_prices, category)",
+      )
+      .eq("short_code", data.code)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!rfq) throw new Error("Quote request not found");
+    return rfq;
+  });
 
 const AcceptRfqInput = z.object({ code: z.string().trim().toUpperCase().regex(/^[A-Z0-9]{6}$/) });
 
