@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ConfirmationRouteImport } from './routes/confirmation'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as RfqCodeRouteImport } from './routes/rfq.$code'
+import { Route as RfqNewRouteImport } from './routes/rfq.new'
 import { Route as ApiPublicWhatsappRouteImport } from './routes/api/public/whatsapp'
 
 const IndexRoute = IndexRouteImport.update({
@@ -25,6 +28,11 @@ const IndexRoute = IndexRouteImport.update({
 const CartRoute = CartRouteImport.update({
   id: '/cart',
   path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CatalogRoute = CatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -47,6 +55,16 @@ const ProductIdRoute = ProductIdRouteImport.update({
   path: '/product/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RfqCodeRoute = RfqCodeRouteImport.update({
+  id: '/rfq/$code',
+  path: '/rfq/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RfqNewRoute = RfqNewRouteImport.update({
+  id: '/rfq/new',
+  path: '/rfq/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicWhatsappRoute = ApiPublicWhatsappRouteImport.update({
   id: '/api/public/whatsapp',
   path: '/api/public/whatsapp',
@@ -56,29 +74,38 @@ const ApiPublicWhatsappRoute = ApiPublicWhatsappRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/catalog': typeof CatalogRoute
   '/checkout': typeof CheckoutRoute
   '/confirmation': typeof ConfirmationRoute
   '/dashboard': typeof DashboardRoute
   '/product/$id': typeof ProductIdRoute
+  '/rfq/$code': typeof RfqCodeRoute
+  '/rfq/new': typeof RfqNewRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/catalog': typeof CatalogRoute
   '/checkout': typeof CheckoutRoute
   '/confirmation': typeof ConfirmationRoute
   '/dashboard': typeof DashboardRoute
   '/product/$id': typeof ProductIdRoute
+  '/rfq/$code': typeof RfqCodeRoute
+  '/rfq/new': typeof RfqNewRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cart': typeof CartRoute
+  '/catalog': typeof CatalogRoute
   '/checkout': typeof CheckoutRoute
   '/confirmation': typeof ConfirmationRoute
   '/dashboard': typeof DashboardRoute
   '/product/$id': typeof ProductIdRoute
+  '/rfq/$code': typeof RfqCodeRoute
+  '/rfq/new': typeof RfqNewRoute
   '/api/public/whatsapp': typeof ApiPublicWhatsappRoute
 }
 export interface FileRouteTypes {
@@ -86,38 +113,50 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cart'
+    | '/catalog'
     | '/checkout'
     | '/confirmation'
     | '/dashboard'
     | '/product/$id'
+    | '/rfq/$code'
+    | '/rfq/new'
     | '/api/public/whatsapp'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cart'
+    | '/catalog'
     | '/checkout'
     | '/confirmation'
     | '/dashboard'
     | '/product/$id'
+    | '/rfq/$code'
+    | '/rfq/new'
     | '/api/public/whatsapp'
   id:
     | '__root__'
     | '/'
     | '/cart'
+    | '/catalog'
     | '/checkout'
     | '/confirmation'
     | '/dashboard'
     | '/product/$id'
+    | '/rfq/$code'
+    | '/rfq/new'
     | '/api/public/whatsapp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CartRoute: typeof CartRoute
+  CatalogRoute: typeof CatalogRoute
   CheckoutRoute: typeof CheckoutRoute
   ConfirmationRoute: typeof ConfirmationRoute
   DashboardRoute: typeof DashboardRoute
   ProductIdRoute: typeof ProductIdRoute
+  RfqCodeRoute: typeof RfqCodeRoute
+  RfqNewRoute: typeof RfqNewRoute
   ApiPublicWhatsappRoute: typeof ApiPublicWhatsappRoute
 }
 
@@ -135,6 +174,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/catalog': {
+      id: '/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof CatalogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -165,6 +211,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rfq/$code': {
+      id: '/rfq/$code'
+      path: '/rfq/$code'
+      fullPath: '/rfq/$code'
+      preLoaderRoute: typeof RfqCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rfq/new': {
+      id: '/rfq/new'
+      path: '/rfq/new'
+      fullPath: '/rfq/new'
+      preLoaderRoute: typeof RfqNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/whatsapp': {
       id: '/api/public/whatsapp'
       path: '/api/public/whatsapp'
@@ -178,10 +238,13 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CartRoute: CartRoute,
+  CatalogRoute: CatalogRoute,
   CheckoutRoute: CheckoutRoute,
   ConfirmationRoute: ConfirmationRoute,
   DashboardRoute: DashboardRoute,
   ProductIdRoute: ProductIdRoute,
+  RfqCodeRoute: RfqCodeRoute,
+  RfqNewRoute: RfqNewRoute,
   ApiPublicWhatsappRoute: ApiPublicWhatsappRoute,
 }
 export const routeTree = rootRouteImport

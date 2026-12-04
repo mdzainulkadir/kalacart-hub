@@ -77,6 +77,22 @@ export function fromPriceFor(product: Pick<Product, "price" | "moq" | "tier_pric
   return Math.min(Number(product.price), ...tiers.map((t) => t.price));
 }
 
+/** Unit price for a specific quantity based on bulk pricing tiers. */
+export function unitPriceFor(product: Pick<Product, "price" | "moq" | "tier_prices">, qty: number): number {
+  const tiers = tiersFor(product);
+  const moq = product.moq && product.moq > 0 ? product.moq : 10;
+  if (qty < moq) return Number(product.price);
+  // Sort tiers ascending by min quantity
+  const sorted = [...tiers].sort((a, b) => a.min - b.min);
+  let applicablePrice = Number(product.price);
+  for (const tier of sorted) {
+    if (qty >= tier.min) {
+      applicablePrice = tier.price;
+    } else {
+      break;
+    }
+  }
+  return applicablePrice;
 /** Lowest per-unit bulk price — alias kept for the B2B naming convention. */
 export function fromPrice(product: Pick<Product, "price" | "moq" | "tier_prices">): number {
   return fromPriceFor(product);

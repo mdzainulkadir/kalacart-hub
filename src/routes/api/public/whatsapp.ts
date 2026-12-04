@@ -172,6 +172,46 @@ export const Route = createFileRoute("/api/public/whatsapp")({
 
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+          // QUOTE reply: ^QUOTE\s+([A-Z0-9]{6})\s+(\d+(\.\d+)?)$
+          const quoteMatch = body.match(/^QUOTE\s+([A-Z0-9]{6})\s+(\d+(\.\d+)?)$/i);
+          if (quoteMatch) {
+            const shortCode = quoteMatch[1]!.toUpperCase();
+            const quotedPrice = parseFloat(quoteMatch[2]!);
+
+            const { data: rfq, error: rfqError } = await supabaseAdmin
+              .from("rfqs")
+              .select("id, product_id, short_code, quantity, products(seller_phone, title)")
+              .eq("short_code", shortCode)
+              .maybeSingle();
+
+            if (!rfqError && rfq && rfq.products) {
+              const product = rfq.products as unknown as { seller_phone: string; title: string };
+              const cleanSellerPhone = product.seller_phone.replace(/[^\d]/g, "");
+              const cleanSenderPhone = sellerPhone.replace(/[^\d]/g, "");
+
+              if (cleanSellerPhone === cleanSenderPhone || cleanSellerPhone.includes(cleanSenderPhone) || cleanSenderPhone.endsWith(cleanSenderPhone)) {
+                await supabaseAdmin
+                  .from("rfqs")
+                  .update({
+                    quoted_price: quotedPrice,
+                    quoted_at: new Date().toISOString(),
+                    status: "quoted",
+                  })
+                  .eq("id", rfq.id);
+
+                try {
+                  await sendWhatsApp(
+                    sellerPhone,
+                    `✅ Quote of ₹${quotedPrice}/unit saved for RFQ #${shortCode} (${rfq.quantity}x ${product.title}). The buyer has been notified.`,
+                  );
+                } catch (err) {
+                  console.error("Failed to send WhatsApp confirmation for quote", err);
+                }
+              }
+            }
+            return twiml();
+          }
+
           // 1. Photo received -> create a new draft listing with AI
           if (mediaUrl) {
             const sid = process.env["TWILIO_ACCOUNT_SID"];
